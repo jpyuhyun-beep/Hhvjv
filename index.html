@@ -35,19 +35,34 @@ document.getElementById('measure').addEventListener('click', () => {
     (!names[0] ? a : b).focus();
     return;
   }
-  let hash = 2166136261;
-  for (const ch of JSON.stringify([...names].sort())) {
-    hash = Math.imul(hash ^ ch.codePointAt(0), 16777619) >>> 0;
+  if (names.some(n => !/^[가-힣]{1,12}$/.test(n))) {
+    result.textContent = '한글 이름을 각각 1~12글자로 입력해 주세요.';
+    return;
   }
-  const score = hash % 101;
-  const title = document.createElement('div');
-  title.textContent = names.join(' ♥ ');
-  const number = document.createElement('div');
-  number.className = 'score';
-  number.textContent = score + '%';
-  const note = document.createElement('div');
-  note.className = 'note';
-  note.textContent = '실제 관계나 마음을 판단하는 점수는 아니에요.';
+  const initial = [2,4,2,3,6,5,4,4,8,2,4,1,3,6,4,3,4,4,3];
+  const vowel = [2,3,3,4,2,3,3,4,2,4,5,3,3,2,4,5,3,3,1,2,1];
+  const final = [0,2,4,4,2,5,5,3,5,7,9,9,7,9,9,8,4,4,6,2,4,1,3,4,3,4,4,3];
+  const strokes = ch => { const n = ch.charCodeAt(0)-44032; return initial[Math.floor(n/588)] + vowel[Math.floor(n%588/28)] + final[n%28]; };
+  const letters = [];
+  for(let i=0;i<Math.max(...names.map(n=>n.length));i++) for(const n of names) if(n[i]) letters.push(n[i]);
+  const rows = [letters.map(ch => strokes(ch)%10)];
+  while(rows.at(-1).length>2) { const prev=rows.at(-1); rows.push(prev.slice(1).map((v,i)=>(v+prev[i])%10)); }
+  const score = rows.at(-1).reduce((v,n)=>v*10+n%10,0);
+  const title = document.createElement('div'); title.textContent = names.join(' ♥ ');
+  const number = document.createElement('div'); number.className='score'; number.textContent=score+'%';
+  const explanation=document.createElement('section'); explanation.className='explanation';
+  const heading=document.createElement('h3'); heading.textContent='이름 획수 계산 과정'; explanation.append(heading);
+  const scroll=document.createElement('div'); scroll.style.overflowX='auto';
+  const ns='http://www.w3.org/2000/svg'; const svg=document.createElementNS(ns,'svg');
+  const w=Math.max(180,letters.length*36+20), h=(rows.length+1)*40+10;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`); svg.style.width=w+'px'; svg.style.display='block'; svg.style.margin='auto';
+  function label(value,x,y,last=false){const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','20');t.setAttribute('fill',last?'#a44d70':'#333');if(last)t.setAttribute('font-weight','bold');t.textContent=value;svg.append(t);}
+  const x=(j,len)=>w/2+(j-(len-1)/2)*36;
+  letters.forEach((v,j)=>label(v,x(j,letters.length),24));
+  rows.forEach((row,i)=>{const y=64+i*40; if(i>0)row.forEach((v,j)=>{const path=document.createElementNS(ns,'path');path.setAttribute('d',`M ${x(j,row.length+1)} ${y-32} L ${x(j,row.length)} ${y-18} L ${x(j+1,row.length+1)} ${y-32}`);path.setAttribute('stroke','#bbb');path.setAttribute('fill','none');svg.append(path);});row.forEach((v,j)=>label(v,x(j,row.length),y,i===rows.length-1));});
+  scroll.append(svg); explanation.append(scroll);
+  const rule=document.createElement('p');rule.textContent='이름을 번갈아 배열하고 한글 자모 획수를 더해 일의 자리를 사용해요. 이웃한 숫자를 더한 뒤 일의 자리만 남기며, 마지막 두 숫자가 점수예요.';explanation.append(rule);
+  const note=document.createElement('div');note.className='note';note.textContent='획수 기준에 따라 결과가 달라질 수 있는 재미용 테스트이며 실제 관계를 판단하지 않아요.';
   const popup = window.open('about:blank', '_blank');
   if (!popup) {
     result.textContent = '팝업 차단을 해제하고 다시 눌러 주세요.';
@@ -56,9 +71,9 @@ document.getElementById('measure').addEventListener('click', () => {
   popup.opener = null;
   const doc = popup.document;
   doc.open();
-  doc.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>궁합 결과</title><style>body{margin:0;padding:20px;background:#fff;font-family:sans-serif}.group{border:2px solid #b9b9b9;border-radius:24px;padding:24px;text-align:center;overflow-wrap:anywhere}.score{font-size:48px;font-weight:bold;color:#a44d70;margin:16px 0}.note{font-size:12px;color:#777}</style></head><body><main class="group"><h2>궁합 측정 결과</h2><div id="output"></div></main></body></html>');
+  doc.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>궁합 결과</title><style>body{margin:0;padding:20px;background:#fff;font-family:sans-serif}.group{padding:24px 0;text-align:center;overflow-wrap:anywhere;max-width:600px;margin:auto}.explanation{margin:36px auto 20px;text-align:left;line-height:1.7;color:#444;font-size:15px}.explanation h3{color:#222;font-size:18px}.score{font-size:48px;font-weight:bold;color:#a44d70;margin:16px 0}.note{font-size:12px;color:#777}</style></head><body><main class="group"><h2>궁합 측정 결과</h2><div id="output"></div></main></body></html>');
   doc.close();
-  doc.getElementById('output').append(title, number, note);
+  doc.getElementById('output').append(title, number, explanation, note);
   result.hidden = true;
 });
 for (const field of [a,b]) field.addEventListener('input', () => { result.hidden = true; result.replaceChildren(); });
