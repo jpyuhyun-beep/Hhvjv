@@ -7,11 +7,13 @@
 <style>
 body { margin: 0; padding: 20px; background: #fff; font-family: sans-serif; }
 textarea { display: block; box-sizing: border-box; width: 100%; height: 64px; margin-bottom: 12px; padding: 18px 20px; font: inherit; background: #fff; border: 2px solid #e6e3eb; border-radius: 19px; resize: none; }
+button { display: block; width: 100%; height: 60px; border: 0; border-radius: 19px; background: #f7dce5; color: #633747; font: inherit; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
 <textarea id="text1" aria-label="첫 번째 텍스트" placeholder="이름"></textarea>
 <textarea id="text2" aria-label="두 번째 텍스트" placeholder="이름"></textarea>
+<button type="button">궁합 측정</button>
 <script>
 for (const id of ['text1', 'text2']) {
   const field = document.getElementById(id);
