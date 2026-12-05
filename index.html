@@ -6,22 +6,22 @@
 <title>텍스트</title>
 <style>
 body { margin: 0; padding: 20px; background: #fff; font-family: sans-serif; }
-textarea { display: block; box-sizing: border-box; width: 100%; height: 64px; margin-bottom: 12px; padding: 18px 20px; font: inherit; background: #fff; border: 2px solid #e6e3eb; border-radius: 19px; resize: none; }
-button { display: block; width: 100%; height: 60px; border: 0; border-radius: 19px; background: #f7dce5; color: #633747; font: inherit; font-weight: bold; cursor: pointer; }
+textarea { display: block; box-sizing: border-box; width: 100%; height: 64px; margin-bottom: 12px; padding: 18px 20px; font: inherit; background: #fff; border: 2px solid #b9b9b9; border-radius: 19px; resize: none; }
+button { display: block; width: 100%; height: 60px; box-sizing: border-box; border: 2px solid #d6a6b7; border-radius: 19px; background: #f7dce5; color: #633747; font: inherit; font-weight: bold; cursor: pointer; }
+.group { box-sizing: border-box; border: 2px solid #b9b9b9; border-radius: 24px; padding: 16px; }
 </style>
 </head>
 <body>
-<textarea id="text1" aria-label="첫 번째 텍스트" placeholder="이름"></textarea>
-<textarea id="text2" aria-label="두 번째 텍스트" placeholder="이름"></textarea>
+<div class="group">
+<textarea autocomplete="off" id="text1" aria-label="첫 번째 텍스트" placeholder="이름"></textarea>
+<textarea autocomplete="off" id="text2" aria-label="두 번째 텍스트" placeholder="이름"></textarea>
 <button type="button">궁합 측정</button>
+</div>
 <script>
-for (const id of ['text1', 'text2']) {
-  const field = document.getElementById(id);
-  try { field.value = localStorage.getItem('site-' + id) || ''; } catch (e) {}
-  field.addEventListener('input', () => {
-    try { localStorage.setItem('site-' + id, field.value); } catch (e) {}
-  });
-}
+window.addEventListener('pageshow', () => {
+  document.getElementById('text1').value = '';
+  document.getElementById('text2').value = '';
+});
 </script>
 </body>
 </html>
