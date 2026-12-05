@@ -1,12 +1,25 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Website</title>
-  <style>
-    body { margin: 0; min-height: 100vh; background: #ffffff; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>텍스트</title>
+<style>
+body { margin: 0; padding: 20px; background: #fff; font-family: sans-serif; }
+textarea { display: block; box-sizing: border-box; width: 100%; min-height: 120px; margin-bottom: 12px; padding: 12px; font: inherit; border: 1px solid #ccc; border-radius: 6px; resize: vertical; }
+</style>
 </head>
-<body></body>
+<body>
+<textarea id="text1" aria-label="첫 번째 텍스트" placeholder="텍스트 적는곳"></textarea>
+<textarea id="text2" aria-label="두 번째 텍스트" placeholder="텍스트 적는곳"></textarea>
+<script>
+for (const id of ['text1', 'text2']) {
+  const field = document.getElementById(id);
+  try { field.value = localStorage.getItem('site-' + id) || ''; } catch (e) {}
+  field.addEventListener('input', () => {
+    try { localStorage.setItem('site-' + id, field.value); } catch (e) {}
+  });
+}
+</script>
+</body>
 </html>
