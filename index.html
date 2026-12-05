@@ -48,7 +48,18 @@ document.getElementById('measure').addEventListener('click', () => {
   const note = document.createElement('div');
   note.className = 'note';
   note.textContent = '실제 관계나 마음을 판단하는 점수는 아니에요.';
-  result.append(title, number, note);
+  const popup = window.open('about:blank', '_blank');
+  if (!popup) {
+    result.textContent = '팝업 차단을 해제하고 다시 눌러 주세요.';
+    return;
+  }
+  popup.opener = null;
+  const doc = popup.document;
+  doc.open();
+  doc.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>궁합 결과</title><style>body{margin:0;padding:20px;background:#fff;font-family:sans-serif}.group{border:2px solid #b9b9b9;border-radius:24px;padding:24px;text-align:center;overflow-wrap:anywhere}.score{font-size:48px;font-weight:bold;color:#a44d70;margin:16px 0}.note{font-size:12px;color:#777}</style></head><body><main class="group"><h2>궁합 측정 결과</h2><div id="output"></div></main></body></html>');
+  doc.close();
+  doc.getElementById('output').append(title, number, note);
+  result.hidden = true;
 });
 for (const field of [a,b]) field.addEventListener('input', () => { result.hidden = true; result.replaceChildren(); });
 window.addEventListener('pageshow', () => {
